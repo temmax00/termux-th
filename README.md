@@ -9,6 +9,7 @@ Termux คือ terminal emulator + สภาพแวดล้อม Linux ท
 - [เข้าถึงไฟล์ในเครื่อง](#เข้าถึงไฟล์ในเครื่อง)
 - [เปลี่ยน mirror](#เปลี่ยน-mirror)
 - [SSH เข้า Termux](#ssh-เข้า-termux)
+- [ใช้ Git บน Termux](#ใช้-git-บน-termux)
 - [Termux:API](#termuxapi)
 - [แต่งหน้าตา](#แต่งหน้าตา)
 - [ปัญหาที่เจอบ่อย](#ปัญหาที่เจอบ่อย)
@@ -73,6 +74,55 @@ ip addr | grep inet # ดู IP ของเครื่อง (หรือใ�
 ```bash
 ssh -p 8022 <ชื่อผู้ใช้>@<IP>
 ```
+
+## ใช้ Git บน Termux
+
+ติดตั้งและตั้งค่าตัวตน (ครั้งเดียวพอ):
+
+```bash
+pkg install git
+git config --global user.name "ชื่อที่แสดง"
+git config --global user.email "อีเมล@example.com"
+git config --global init.defaultBranch main
+```
+
+โคลน repo และลำดับงานประจำวัน:
+
+```bash
+git clone https://github.com/<user>/<repo>.git
+cd <repo>
+
+git status              # ดูไฟล์ที่เปลี่ยน
+git add .               # เก็บการเปลี่ยนแปลงทั้งหมด
+git commit -m "ข้อความอธิบาย"
+git push                # ส่งขึ้น GitHub
+git pull                # ดึงของใหม่จาก remote
+```
+
+**ล็อกอิน GitHub ง่ายสุด** — ใช้ `gh` แทนการเก็บ token เอง:
+
+```bash
+pkg install gh
+gh auth login --web --git-protocol https
+gh auth status
+```
+
+`gh` จะตั้ง credential helper ให้ git ด้วย → `git push/pull` ไม่ต้องพิมพ์รหัสผ่านหรือ token ซ้ำ
+
+ถ้าอยากใช้ SSH แทน HTTPS:
+
+```bash
+ssh-keygen -t ed25519 -C "อีเมล@example.com"
+cat ~/.ssh/id_ed25519.pub   # เอาไปใส่ GitHub → Settings → SSH and GPG keys
+git remote set-url origin git@github.com:<user>/<repo>.git
+```
+
+| อาการ | แก้ไข |
+|---|---|
+| `Author identity unknown` | ตั้ง `git config --global user.name` และ `user.email` |
+| `could not read Username` | รัน `gh auth login` ใหม่ |
+| `Permission denied (publickey)` | ยังไม่ได้เพิ่ม public key ใน GitHub หรือ remote ยังเป็น HTTPS |
+| โหลดเช้า/ช้า | เปลี่ยน mirror ด้วย `termux-change-repo` |
 
 ## Termux:API
 
